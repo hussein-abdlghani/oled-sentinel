@@ -34,7 +34,7 @@ public class SettingsWindowTests
         return (window, controller);
     }
 
-    private static BitmapSource Picture(Window window, FrameworkElement root)
+    private static BitmapSource Picture(FrameworkElement root)
     {
         RenderTargetBitmap bitmap = new((int)(root.ActualWidth * 1.5), (int)(root.ActualHeight * 1.5), 144, 144, PixelFormats.Pbgra32);
         bitmap.Render(root);
@@ -54,7 +54,7 @@ public class SettingsWindowTests
         Thread.Sleep(2_500); // Let the live preview draw something worth looking at.
         WpfHost.Run(() =>
         {
-            WpfHost.Capture("window-first-run", Picture(w, w.Root));
+            WpfHost.Capture("window-first-run", Picture(w.Root));
             Click(w.SaveButton); // Two displays, none preselected.
             Assert.Null(saved);
             Assert.Contains("display", w.Message.Text);
@@ -81,7 +81,7 @@ public class SettingsWindowTests
             Assert.True(m.Fps60);
             Assert.Equal(["Built-in display", "27\" QD-OLED (sample)", "Office monitor"], m.Displays.Select(d => d.Name));
             Assert.Equal([false, true, true], m.Displays.Select(d => d.Selected));
-            WpfHost.Capture("window-settings", Picture(w, w.Root));
+            WpfHost.Capture("window-settings", Picture(w.Root));
             Click(w.SaveButton);
             Assert.True(w.IsVisible);
             Assert.Equal("Disk is full.", w.Message.Text);
@@ -99,7 +99,7 @@ public class SettingsWindowTests
             AboutWindow w = new(Path.GetTempPath());
             w.Show();
             w.UpdateLayout();
-            WpfHost.Capture("window-about", Picture(w, (FrameworkElement)w.Content));
+            WpfHost.Capture("window-about", Picture(w));
             Assert.Contains(Program.Version, w.VersionText.Text);
             w.Close();
         });

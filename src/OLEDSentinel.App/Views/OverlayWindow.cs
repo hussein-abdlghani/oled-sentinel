@@ -56,7 +56,8 @@ internal sealed class OverlayWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        HwndSource source = (HwndSource)PresentationSource.FromVisual(this);
+        // PresentationSource.FromVisual is still null here when the handle is created before Show.
+        HwndSource source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)!;
         nint style = NativeMethods.GetWindowLongPtr(source.Handle, NativeMethods.GWL_EXSTYLE);
         NativeMethods.SetWindowLongPtr(source.Handle, NativeMethods.GWL_EXSTYLE,
             style | NativeMethods.WS_EX_NOACTIVATE | NativeMethods.WS_EX_TOOLWINDOW);

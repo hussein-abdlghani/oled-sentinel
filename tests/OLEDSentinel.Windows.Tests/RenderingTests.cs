@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using OledSentinel.App;
@@ -22,6 +23,50 @@ public class RenderingTests
             WpfHost.Capture("effect-" + id, bitmap);
             double lit = SelfTest.CountLitPixels(bitmap) / (double)(bitmap.PixelWidth * bitmap.PixelHeight);
             Assert.InRange(lit, 0.00005, 0.03);
+        });
+    }
+
+    /// <summary>Produces docs/images/effects.png: real output, cropped, and drawn twice so it reads on a web page.</summary>
+    [Fact]
+    public void Gallery_for_the_readme_renders()
+    {
+        const int Width = 640, Height = 360, Gap = 6;
+        (string Id, double X, double Y, double Zoom)[] cells =
+            [("bioluminescence", 640, 300, 0.5), ("prism", 775, 334, 0.8), ("helix", 789, 427, 0.9), ("strange-attractor", 751, 415, 1.3)];
+        WpfHost.Run(() =>
+        {
+            DrawingVisual visual = new();
+            using (DrawingContext dc = visual.RenderOpen())
+            {
+                SceneRenderer renderer = new();
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x2E)), null, new Rect(0, 0, Width * 2 + Gap, Height * 2 + Gap));
+                for (int i = 0; i < cells.Length; i++)
+                {
+                    (string id, double x, double y, double zoom) = cells[i];
+                    using Effect effect = EffectCatalog.Find(id)!.Create();
+                    effect.Initialize(12, new Viewport(1280, 720));
+                    for (int f = 0; f < 14 * 30; f++)
+                    {
+                        effect.Advance(1 / 30.0);
+                    }
+
+                    Scene scene = new();
+                    effect.Draw(scene);
+                    Rect cell = new(i % 2 * (Width + Gap), i / 2 * (Height + Gap), Width, Height);
+                    dc.PushClip(new RectangleGeometry(cell));
+                    dc.DrawRectangle(Brushes.Black, null, cell);
+                    dc.PushTransform(new MatrixTransform(zoom, 0, 0, zoom, cell.X + Width / 2 - x * zoom, cell.Y + Height / 2 - y * zoom));
+                    renderer.Draw(dc, scene);
+                    renderer.Draw(dc, scene);
+                    dc.Pop();
+                    dc.Pop();
+                }
+            }
+
+            RenderTargetBitmap bitmap = new((Width * 2 + Gap) * 3 / 2, (Height * 2 + Gap) * 3 / 2, 144, 144, PixelFormats.Pbgra32);
+            bitmap.Render(visual);
+            WpfHost.Capture("gallery", bitmap);
+            Assert.True(SelfTest.CountLitPixels(bitmap) > 1_000);
         });
     }
 
