@@ -53,6 +53,12 @@ internal sealed class OverlayWindow : Window
         NativeMethods.SetWindowPos(_handle, NativeMethods.HWND_TOPMOST,
             _bounds.Left, _bounds.Top, _bounds.Width, _bounds.Height, NativeMethods.SWP_NOACTIVATE);
 
+    /// <summary>
+    /// Presents the current picture again. WPF paints an unchanging window once, and Windows sometimes
+    /// loses that one frame: the overlay is then on top, but the desktop still shows through.
+    /// </summary>
+    public void Repaint() => NativeMethods.RedrawWindow(_handle, 0, 0, NativeMethods.RDW_INVALIDATE);
+
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);

@@ -63,6 +63,8 @@ Exceptions while showing or drawing end in `ProtectionController.FailSafe`: log,
 
 `%LOCALAPPDATA%\OLEDSentinel\settings.json` is written to a temporary file and then moved into place. Out-of-range values are repaired. A damaged file or one from a newer version is backed up (three are kept) and setup must be confirmed again, so no display is covered on a guess. `logs\` holds at most two files of about 256 KB.
 
+The overlay repaints itself 0.2 s after it appears and every 2 s, also while plain black. WPF presents an unchanging window only once, and Windows occasionally loses that frame (about 1 in 25 times on hosted CI machines).
+
 ## Example: adding an effect
 
 ```csharp

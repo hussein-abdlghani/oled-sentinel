@@ -21,6 +21,7 @@ namespace OledSentinel.App;
 internal sealed class ProtectionController : IDisposable
 {
     private const int MaxFaults = 3;
+    private const int ReassertTicks = 40;
 
     private static readonly TimeSpan IdlePoll = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan VisiblePoll = TimeSpan.FromMilliseconds(50);
@@ -197,7 +198,7 @@ internal sealed class ProtectionController : IDisposable
             if (snapshot.OverlayVisible)
             {
                 ShowOverlays();
-                KeepOnTop();
+                Reassert();
             }
             else
             {
@@ -237,6 +238,7 @@ internal sealed class ProtectionController : IDisposable
             return;
         }
 
+        _ticksSincePlace = ReassertTicks - 5;
         foreach (DisplayInfo display in _displays.Targets)
         {
             OverlayWindow overlay = new(display);
@@ -248,16 +250,22 @@ internal sealed class ProtectionController : IDisposable
 
     private void OnOverlayInput()
     {
+        _log.Info("Input on the overlay");
         _machine.Dismiss(Environment.TickCount64);
         _poll.Dispatcher.BeginInvoke(Poll);
     }
 
-    private void KeepOnTop()
+    /// <summary>Runs 0.2 s after the overlay appears and every 2 s from then on.</summary>
+    private void Reassert()
     {
-        if (++_ticksSincePlace >= 40)
+        if (++_ticksSincePlace >= ReassertTicks)
         {
             _ticksSincePlace = 0;
-            _overlays.ForEach(o => o.Place());
+            foreach (OverlayWindow overlay in _overlays)
+            {
+                overlay.Place();
+                overlay.Repaint();
+            }
         }
     }
 
@@ -417,6 +425,7 @@ internal sealed class ProtectionController : IDisposable
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Post(() =>
     {
+        _log.Info("Display settings changed");
         // Bounds may have changed under a visible overlay, and docks report several changes in a row.
         HideOverlays();
         _machine.Dismiss(Environment.TickCount64);
