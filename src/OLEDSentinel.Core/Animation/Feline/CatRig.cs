@@ -288,11 +288,14 @@ internal sealed class CatRig(float detail = 0.021f)
             float r = scale * Size;
             scene.Glow(iris, 0.060f * r, coat.Eye, 0.40f * shown);
             scene.Disc(iris, 0.021f * r * MathF.Sqrt(open), coat.Eye, 0.50f * shown);
-            // A slit pupil, pointed at both ends.
-            for (int k = 1; k <= 4; k++)
+            // A slit pupil, pointed at both ends. Drawn as a chain: stacked strokes would harden each other's soft edges.
+            const int Links = 9;
+            Vector3 half = upright * (scale * 0.021f * open);
+            for (int k = 0; k < Links; k++)
             {
-                Vector3 half = upright * (scale * 0.020f * open * MathF.Sqrt(1 - (k - 1) / 4f));
-                scene.Line(ToScreen(OnHead(middle + half)), ToScreen(OnHead(middle - half)), 0.0034f * k * r, default, shown);
+                float from = 2f * k / Links - 1, to = 2f * (k + 1) / Links - 1, at = (from + to) / 2;
+                float width = 0.0145f * r * (1 - at * at);
+                scene.Line(ToScreen(OnHead(middle + half * from)), ToScreen(OnHead(middle + half * (to + 0.06f))), width, default, shown);
             }
         }
     }
