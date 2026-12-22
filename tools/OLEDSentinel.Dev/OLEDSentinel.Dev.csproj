@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OledSentinel.Dev</RootNamespace>
+    <AssemblyName>OLEDSentinel.Dev</AssemblyName>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.Numerics" />
+    <ProjectReference Include="../../src/OLEDSentinel.Core/OLEDSentinel.Core.csproj" />
+  </ItemGroup>
+</Project>
