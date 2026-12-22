@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OledSentinel.Core</RootNamespace>
+    <AssemblyName>OLEDSentinel.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.Numerics" />
+    <InternalsVisibleTo Include="OLEDSentinel.Core.Tests" />
+  </ItemGroup>
+</Project>
