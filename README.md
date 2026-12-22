@@ -38,7 +38,7 @@ That is all. It keeps running next to the clock and, unless you turn that off, s
 |---|---|
 | 3 minutes | Black with a sparse animation. A new one every 2 minutes, each of the thirty once before any repeats. |
 | 10 minutes | The animation gradually dims. |
-| 20 minutes | Plain black. Rendering stops completely. |
+| 20 minutes | Plain black. The animation stops completely. |
 
 Times count from your last keyboard or mouse input anywhere in Windows. Any movement, click or key brings the desktop back, also from another display.
 
@@ -51,6 +51,10 @@ You can change the times, displays, brightness, frame rate (15, 30 or 60; defaul
 **Tray icon:** double-click for settings. The menu has *Activate now*, *Pause* (15 minutes, 1 hour or until resumed), *About* and *Exit*.
 
 ## The animations
+
+![Six of the ten cats: Whiskers in the Dark, Moonlit Companions, Kitty & Yarn, Feline Constellation, Dreaming Kitten and Pawprint Nebula](docs/images/cats.png)
+
+<sub>Also drawn by the app's own renderer in CI, cropped and brightened.</sub>
 
 Bioluminescence · Fireflies · Synapse · Helix · Prism · Lissajous · Fibonacci · Tesseract · Comet · Starfield · Orbital · Supernova · Aurora · Vortex · Chaos · Ripples · Digital Rain · Retro · Life · Strange Attractor
 

@@ -19,6 +19,8 @@ Ten cats. There are now thirty animations.
 
 All are drawn live and follow the same limits as the others: mostly black, always moving, no flashes. A new *Cats* link above the animation list selects only them.
 
+**Fixed:** with all animations turned off, the overlay occasionally opened without turning black, so the desktop stayed visible. The overlay now repaints itself right after it appears and every two seconds. Earlier versions are affected.
+
 **Update:** choose *Exit* in the tray menu, replace `OLEDSentinel.exe`, start it again. Settings are kept. The cats are switched on, unless you had turned off more than half of the animations; then your selection stays as it is and you can add them in the settings.
 
 **New here:** download `OLEDSentinel.exe`, put it in a folder you intend to keep, and double-click it. It is not signed with a Windows publisher certificate, so SmartScreen may warn. On a managed computer, ask your IT department for approval.
