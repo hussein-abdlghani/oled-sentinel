@@ -49,6 +49,9 @@ public sealed record Settings
     /// <summary>Stored as exclusions so effects added in later versions are enabled by default.</summary>
     public IReadOnlyList<string> DisabledAnimations { get; init; } = [];
 
+    /// <summary>Catalogue size when the file was saved. Exists only in the file; always null in memory.</summary>
+    public int? KnownAnimations { get; init; }
+
     /// <summary>Enabled effects in catalogue order. Empty means the overlay stays plain black.</summary>
     public IReadOnlyList<string> EnabledAnimations() =>
         [.. EffectCatalog.All.Select(e => e.Id).Where(id => !DisabledAnimations.Contains(id))];

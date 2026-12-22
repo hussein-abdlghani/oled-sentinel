@@ -1,3 +1,5 @@
+using OledSentinel.Core.Animation;
+
 namespace OledSentinel.Core.Configuration;
 
 public static class SettingsValidator
@@ -90,5 +92,21 @@ public static class SettingsValidator
             || fixedUp.DisabledAnimations.Count != s.DisabledAnimations.Count
             || fixedUp with { Displays = s.Displays, DisabledAnimations = s.DisabledAnimations } != s;
         return fixedUp;
+    }
+
+    /// <summary>
+    /// Decides about effects that were added after the file was saved. They are on, unless the user had
+    /// turned off more than half of the effects known then: that is a hand-picked list, or plain black.
+    /// </summary>
+    public static Settings AdoptNewAnimations(Settings s)
+    {
+        int known = Math.Clamp(s.KnownAnimations ?? EffectCatalog.FirstReleaseCount, 0, EffectCatalog.All.Count);
+        bool handPicked = EffectCatalog.All.Take(known).Count(e => s.DisabledAnimations.Contains(e.Id)) * 2 > known;
+        IEnumerable<string> added = EffectCatalog.All.Skip(known).Select(e => e.Id);
+        return s with
+        {
+            KnownAnimations = null,
+            DisabledAnimations = handPicked ? [.. s.DisabledAnimations.Union(added)] : s.DisabledAnimations,
+        };
     }
 }

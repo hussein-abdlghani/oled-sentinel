@@ -79,4 +79,6 @@ public sealed class Pulse : Effect
 }
 ```
 
-Add one line to `EffectCatalog.All`. Settings, shuffle, previews, the self-test and the contract tests pick it up from there. Update the two tests that pin the number and identifiers, and [ANIMATIONS.md](ANIMATIONS.md).
+Add one line at the end of `EffectCatalog.All`. The order matters: settings files store how many effects existed when they were saved, so an update can tell which ones are new. New effects start enabled, unless the user had turned off more than half of the earlier ones.
+
+Settings, shuffle, previews, the self-test and the contract tests pick it up from there. Update the two tests that pin the number and identifiers, and [ANIMATIONS.md](ANIMATIONS.md).

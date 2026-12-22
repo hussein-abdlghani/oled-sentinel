@@ -31,7 +31,7 @@ public sealed class SettingsTests : IDisposable
         Settings s = new();
         Assert.Equal((3, 10, 20), (s.ActivateMinutes, s.DimMinutes, s.BlackoutMinutes));
         Assert.Equal((30, 120, true, true), (s.Fps, s.ShuffleSeconds, s.Shuffle, s.LaunchAtSignIn));
-        Assert.Equal(20, s.EnabledAnimations().Count);
+        Assert.Equal(30, s.EnabledAnimations().Count);
         Assert.False(s.ToPolicy().Enabled); // Nothing runs before setup consent.
         Assert.True((s with { SetupCompleted = true }).ToPolicy().Enabled);
     }
@@ -155,6 +155,41 @@ public sealed class SettingsTests : IDisposable
         Assert.Single(SettingsValidator.Validate(Valid with { ShuffleSeconds = 5 }));
         Assert.Single(SettingsValidator.Validate(Valid with { Displays = [] }));
         Assert.Empty(SettingsValidator.Validate(Valid with { Displays = [], AllDisplays = true }));
+    }
+
+    private Settings LoadFrom10(params IEnumerable<string> disabled) => LoadText(
+        $$"""{ "schemaVersion": 1, "setupCompleted": true, "allDisplays": true, "disabledAnimations": [{{string.Join(',', disabled.Select(d => $"\"{d}\""))}}] }""").Settings;
+
+    [Fact]
+    public void Updating_from_1_0_adds_the_cats_and_keeps_earlier_choices()
+    {
+        Assert.Equal(30, LoadFrom10().EnabledAnimations().Count);
+
+        Settings s = LoadFrom10("prism", "life");
+        Assert.Equal(["prism", "life"], s.DisabledAnimations);
+        Assert.Equal(28, s.EnabledAnimations().Count);
+        Assert.True(s.SetupCompleted);
+    }
+
+    [Fact]
+    public void Updating_from_1_0_adds_nothing_to_a_hand_picked_list_or_to_plain_black()
+    {
+        string[] old = [.. EffectCatalog.All.Take(EffectCatalog.FirstReleaseCount).Select(e => e.Id)];
+        Assert.Equal(["bioluminescence", "fireflies", "synapse"], LoadFrom10(old.Skip(3)).EnabledAnimations());
+        Assert.False(LoadFrom10(old).ToPolicy().HasAnimations);
+    }
+
+    [Fact]
+    public void A_choice_made_after_the_update_is_final()
+    {
+        // Only cats: most older effects are off, yet the cats must not be switched off on the next start.
+        Settings s = Valid with { DisabledAnimations = [.. EffectCatalog.All.Where(e => !e.IsCat).Select(e => e.Id)] };
+        SettingsStore store = new(_folder);
+        store.Save(s);
+        LoadResult r = store.Load();
+        Assert.Equal(LoadStatus.Loaded, r.Status);
+        Assert.Equal(10, r.Settings.EnabledAnimations().Count);
+        Assert.All(r.Settings.EnabledAnimations(), id => Assert.StartsWith("cat-", id));
     }
 
     [Fact]

@@ -6,12 +6,13 @@ namespace OledSentinel.Core.Tests;
 public class CatalogTests
 {
     [Fact]
-    public void There_are_exactly_twenty_unique_effects()
+    public void There_are_exactly_thirty_unique_effects()
     {
-        Assert.Equal(20, EffectCatalog.All.Count);
-        Assert.Equal(20, EffectCatalog.All.Select(e => e.Id).Distinct().Count());
-        Assert.Equal(20, EffectCatalog.All.Select(e => e.Name).Distinct().Count());
-        Assert.Equal(20, EffectCatalog.All.Select(e => e.Create().GetType()).Distinct().Count());
+        Assert.Equal(30, EffectCatalog.All.Count);
+        Assert.Equal(10, EffectCatalog.All.Count(e => e.IsCat));
+        Assert.Equal(30, EffectCatalog.All.Select(e => e.Id).Distinct().Count());
+        Assert.Equal(30, EffectCatalog.All.Select(e => e.Name).Distinct().Count());
+        Assert.Equal(30, EffectCatalog.All.Select(e => e.Create().GetType()).Distinct().Count());
         Assert.All(EffectCatalog.All, e => Assert.Matches("^[a-z]+(-[a-z]+)*$", e.Id));
         Assert.All(EffectCatalog.All, e => Assert.False(string.IsNullOrWhiteSpace(e.Description)));
     }
@@ -19,10 +20,13 @@ public class CatalogTests
     [Fact]
     public void Identifiers_are_stable()
     {
-        // These are stored in users' settings files. Changing one silently re-enables an effect.
+        // These are stored in users' settings files. Changing one silently re-enables an effect, and
+        // new ones must be added at the end so that older files can be interpreted.
         Assert.Equal(
             "bioluminescence fireflies synapse helix prism lissajous fibonacci tesseract comet starfield orbital supernova "
-            + "aurora vortex chaos ripples digital-rain retro life strange-attractor",
+            + "aurora vortex chaos ripples digital-rain retro life strange-attractor "
+            + "cat-caramel-wanderer cat-dreaming-kitten cat-biscuit-maker cat-starlight-pounce cat-feline-ballet "
+            + "cat-whiskers-in-the-dark cat-pawprint-nebula cat-kitty-and-yarn cat-moonlit-companions cat-feline-constellation",
             string.Join(' ', EffectCatalog.All.Select(e => e.Id)));
     }
 }
