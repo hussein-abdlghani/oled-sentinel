@@ -6,7 +6,7 @@
 |---|---|---|
 | Core | Idle arithmetic and wraparound, every state transition, settings repair and storage, shuffle, display mapping, director lifecycle, the [animation contract](ANIMATIONS.md#contract), mathematical checks, icon, log | any OS |
 | Windows | Overlay bounds, focus and screen pixels, activation and dismissal cycles, fault handling, frame-rate cap, all effects drawn by WPF, setup and settings windows, startup shortcut, single instance, file metadata | Windows |
-| Package | One file, x64, no console, standard rights, version data, and `OLEDSentinel.exe --self-test` from an isolated folder | Windows |
+| Package | One file, x64, no console, standard rights, version data, and `OLEDSentinel.exe --self-test` from an isolated folder. In CI also a normal first launch, a second launch and closing to the tray | Windows |
 
 ```powershell
 pwsh scripts/build.ps1          # all of the above

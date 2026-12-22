@@ -61,7 +61,10 @@ Step 'Publish single-file executable' {
     dotnet publish src/OLEDSentinel.App -c Release --nologo -o $dist -p:DebugType=none -p:DebugSymbols=false
 }
 
-Step 'Check package' { & "$PSScriptRoot/smoke-test.ps1" -Directory $dist -Version $version }
+Step 'Check package' { 
+    # The launch check writes to the user profile, so it runs only on disposable CI machines.
+    & "$PSScriptRoot/smoke-test.ps1" -Directory $dist -Version $version -Launch:($env:GITHUB_ACTIONS -eq 'true')
+}
 
 $exe = Join-Path $dist 'OLEDSentinel.exe'
 $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()

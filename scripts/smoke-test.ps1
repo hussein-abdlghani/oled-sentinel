@@ -2,10 +2,14 @@
 <#
 .SYNOPSIS
     Verifies a published OLEDSentinel.exe: contents, architecture, metadata and its built-in self-test.
+.PARAMETER Launch
+    Also starts the app normally, as a first-time user would. This creates its data folder, so it is
+    refused when one already exists. CI uses it on a fresh machine.
 #>
 param(
     [Parameter(Mandatory)] [string] $Directory,
-    [Parameter(Mandatory)] [string] $Version
+    [Parameter(Mandatory)] [string] $Version,
+    [switch] $Launch
 )
 
 $ErrorActionPreference = 'Stop'
@@ -50,6 +54,37 @@ try {
     if (Test-Path $report) { Get-Content $report | ForEach-Object { Write-Host "      $_" } }
     Assert ($process.ExitCode -eq 0) 'self-test exit code is 0'
     Assert ((Get-Content $report)[-1] -eq 'RESULT PASS') 'self-test reports success'
+
+    if ($Launch) {
+        $data = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'OLEDSentinel'
+        $shortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'OLED Sentinel.lnk'
+        Assert (-not (Test-Path $data)) 'no earlier OLED Sentinel data on this machine'
+        $copy = Join-Path $sandbox 'OLEDSentinel.exe'
+        $app = Start-Process $copy -PassThru
+        try {
+            $deadline = (Get-Date).AddSeconds(45)
+            do { Start-Sleep -Milliseconds 250; $app.Refresh() }
+            until ($app.HasExited -or $app.MainWindowTitle -eq 'Welcome to OLED Sentinel' -or (Get-Date) -gt $deadline)
+            Assert (-not $app.HasExited -and $app.MainWindowTitle -eq 'Welcome to OLED Sentinel') 'first launch opens the setup window'
+
+            $second = Start-Process $copy -PassThru
+            Assert ($second.WaitForExit(30000) -and $second.ExitCode -eq 0) 'a second launch hands over and exits'
+
+            $app.CloseMainWindow() | Out-Null
+            Start-Sleep -Seconds 3
+            $app.Refresh()
+            Assert (-not $app.HasExited) 'closing the window leaves the app in the notification area'
+            Assert (-not (Test-Path $shortcut)) 'nothing is registered at sign-in before setup is saved'
+            Assert (-not (Test-Path (Join-Path $data 'settings.json'))) 'no settings are stored before setup is saved'
+            $log = Get-Content (Join-Path $data 'logs/oled-sentinel.log')
+            $log | ForEach-Object { Write-Host "      $_" }
+            Assert (-not ($log -match ' ERROR ')) 'the log contains no errors'
+        }
+        finally {
+            if (-not $app.HasExited) { $app.Kill(); $app.WaitForExit() }
+            if (Test-Path $data) { Remove-Item $data -Recurse -Force }
+        }
+    }
 }
 finally {
     Remove-Item $sandbox -Recurse -Force -ErrorAction SilentlyContinue
