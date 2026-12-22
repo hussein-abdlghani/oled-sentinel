@@ -1,0 +1,172 @@
+<Window x:Class="OledSentinel.App.Views.SettingsWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:r="clr-namespace:OledSentinel.App.Rendering"
+        Title="OLED Sentinel" Width="1060" Height="780" MinWidth="880" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Icon="/OLEDSentinel;component/Resources/app.ico"
+        Background="{StaticResource Window}" Foreground="{StaticResource Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13.5" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+  <DockPanel x:Name="Root" Background="{StaticResource Window}">
+    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="24,14">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="CancelButton" Content="_Cancel" IsCancel="True" Click="OnCancel" Margin="0,0,10,0" />
+          <Button x:Name="SaveButton" Content="_Save" IsDefault="True" Click="OnSave" Style="{StaticResource Primary}" MinWidth="110" />
+        </StackPanel>
+        <TextBlock x:Name="Message" Foreground="{StaticResource Warning}" TextWrapping="Wrap" VerticalAlignment="Center"
+                   Margin="0,0,20,0" AutomationProperties.LiveSetting="Assertive" />
+      </DockPanel>
+    </Border>
+
+    <DockPanel DockPanel.Dock="Top" Margin="24,20,24,16">
+      <Image Source="/OLEDSentinel;component/Resources/app.png" Width="42" Height="42" Margin="0,0,14,0"
+             RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="OLED Sentinel" />
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="Headline" FontSize="20" FontWeight="SemiBold" Text="Settings" />
+        <TextBlock x:Name="Subtitle" Style="{StaticResource Hint}" />
+      </StackPanel>
+    </DockPanel>
+
+    <Grid Margin="24,0,14,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="18" />
+        <ColumnDefinition Width="1.15*" />
+      </Grid.ColumnDefinitions>
+
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,8,0">
+        <StackPanel>
+          <Border Style="{StaticResource CardBorder}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Heading}" Text="Displays to protect" />
+              <ItemsControl ItemsSource="{Binding Displays}" IsEnabled="{Binding ChooseDisplays}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <CheckBox IsChecked="{Binding Selected}" Margin="0,0,0,10" AutomationProperties.Name="{Binding Name}"
+                              AutomationProperties.HelpText="{Binding Detail}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Hint}" />
+                      </StackPanel>
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <CheckBox IsChecked="{Binding AllDisplays}" Content="_All displays, including ones connected later" />
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource CardBorder}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Heading}" Text="After no keyboard or mouse input for" Margin="0,0,0,8" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ActivateMinutes, StringFormat={}{0} min}" />
+                <TextBlock Text="Start animations" />
+              </DockPanel>
+              <Slider Value="{Binding ActivateMinutes}" Minimum="1" Maximum="60" TickFrequency="1" SmallChange="1" LargeChange="5"
+                      AutomationProperties.Name="Minutes until animations start" Margin="0,2,0,8" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding DimMinutes, StringFormat={}{0} min}" />
+                <TextBlock Text="Begin dimming" />
+              </DockPanel>
+              <Slider Value="{Binding DimMinutes}" Minimum="1" Maximum="120" TickFrequency="1" SmallChange="1" LargeChange="5"
+                      AutomationProperties.Name="Minutes until dimming begins" Margin="0,2,0,8" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding BlackoutMinutes, StringFormat={}{0} min}" />
+                <TextBlock Text="Full black, animation stopped" />
+              </DockPanel>
+              <Slider Value="{Binding BlackoutMinutes}" Minimum="1" Maximum="240" TickFrequency="1" SmallChange="1" LargeChange="10"
+                      AutomationProperties.Name="Minutes until full black" Margin="0,2,0,4" />
+              <TextBlock Style="{StaticResource Hint}" Text="Each time counts from your last input. Any movement or key returns to the desktop." />
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource CardBorder}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Heading}" Text="Animation" />
+              <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Shuffle}" Content="S_huffle order" Margin="0,0,0,12" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ShuffleText}" />
+                <TextBlock Text="Change every" />
+              </DockPanel>
+              <Slider Value="{Binding ShuffleSeconds}" Minimum="30" Maximum="1800" TickFrequency="30" SmallChange="30" LargeChange="120"
+                      AutomationProperties.Name="Time between animations" Margin="0,2,0,8" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding BrightnessPercent, StringFormat={}{0}%}" />
+                <TextBlock Text="Brightness" />
+              </DockPanel>
+              <Slider Value="{Binding BrightnessPercent}" Minimum="10" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="10"
+                      AutomationProperties.Name="Animation brightness" Margin="0,2,0,8" />
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                  <RadioButton GroupName="Fps" Content="15" IsChecked="{Binding Fps15}" AutomationProperties.Name="15 frames per second" />
+                  <RadioButton GroupName="Fps" Content="30" IsChecked="{Binding Fps30}" AutomationProperties.Name="30 frames per second" />
+                  <RadioButton GroupName="Fps" Content="60" IsChecked="{Binding Fps60}" AutomationProperties.Name="60 frames per second" />
+                </StackPanel>
+                <TextBlock Text="Frames per second" VerticalAlignment="Center" />
+              </DockPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource CardBorder}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Heading}" Text="General" />
+              <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Enabled}" Content="_Protection on" Margin="0,0,0,12" />
+              <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LaunchAtSignIn}" Content="Start when I sign _in to Windows" />
+              <TextBlock x:Name="StartupHint" Style="{StaticResource Hint}" Margin="0,6,50,0"
+                         Text="Adds one shortcut to your personal Startup folder when you save. Turning this off removes it." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <DockPanel Grid.Column="2" Margin="0,0,10,12">
+        <Border DockPanel.Dock="Top" Background="Black" CornerRadius="12" BorderBrush="{StaticResource Line}" BorderThickness="1">
+          <!-- Rendered live by the same code as the overlay. -->
+          <r:AnimationSurface x:Name="Preview" Margin="1" AutomationProperties.Name="Live animation preview" />
+        </Border>
+        <DockPanel DockPanel.Dock="Top" Margin="2,12,0,12">
+          <Button DockPanel.Dock="Right" x:Name="FullScreenButton" Content="Preview _full screen" Click="OnFullScreen" VerticalAlignment="Center" />
+          <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+            <TextBlock x:Name="EffectName" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock x:Name="EffectDescription" Style="{StaticResource Hint}" />
+          </StackPanel>
+        </DockPanel>
+        <Border Style="{StaticResource CardBorder}" Padding="10,12" Margin="0">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="10,0,4,6">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="All" Style="{StaticResource Link}" Click="OnEnableAll" AutomationProperties.Name="Enable all animations" />
+                <Button Content="None" Style="{StaticResource Link}" Click="OnDisableAll" AutomationProperties.Name="Disable all animations" />
+              </StackPanel>
+              <TextBlock x:Name="EffectCount" VerticalAlignment="Center" FontWeight="SemiBold" />
+            </DockPanel>
+            <ListBox x:Name="Effects" ItemsSource="{Binding Effects}" SelectionChanged="OnEffectSelected" Background="Transparent"
+                     BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Animations">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="2" VerticalAlignment="Top" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal">
+                    <CheckBox IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Name, StringFormat=Include {0}}" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>
