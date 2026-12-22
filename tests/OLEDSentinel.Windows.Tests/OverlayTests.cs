@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using OledSentinel.App;
@@ -108,13 +109,45 @@ public sealed class OverlayTests : IDisposable
                 }
             }
 
-            Assert.Equal(0, lit);
+            Assert.True(lit == 0, lit == 0 ? null : $"{lit} pixels are lit. {Describe(shot, b)}");
         }
         finally
         {
             WpfHost.Run(c.Dispose);
         }
     }
+
+    /// <summary>Tells a foreign window above the overlay apart from an overlay that was not painted.</summary>
+    private static string Describe(Bitmap shot, PixelRect b)
+    {
+        if (Environment.GetEnvironmentVariable("OLED_CAPTURE_DIR") is { Length: > 0 } folder)
+        {
+            shot.Save(Path.Combine(Directory.CreateDirectory(folder).FullName, "failed-black-screen.png"));
+        }
+
+        nint top = WindowFromPoint(new System.Drawing.Point(b.Left + b.Width / 2, b.Top + b.Height / 2));
+        char[] text = new char[200];
+        string kind = new(text, 0, GetClassName(top, text, text.Length)); // Copies, so the buffer can be reused.
+        string title = new(text, 0, GetWindowText(top, text, text.Length));
+        _ = GetWindowThreadProcessId(top, out int process);
+        string owner = process == Environment.ProcessId ? "this test" : System.Diagnostics.Process.GetProcessById(process).ProcessName;
+        string overlays = WpfHost.Run(() => string.Join(", ", Application.Current.Windows.OfType<OverlayWindow>()
+            .Select(w => $"{new WindowInteropHelper(w).Handle:X} visible={w.IsVisible}")));
+        return $"Centre {shot.GetPixel(b.Width / 2, b.Height / 2)}, corner {shot.GetPixel(0, 0)}. "
+            + $"Topmost window {top:X} '{title}' ({kind}) of {owner}. Overlays: {overlays}.";
+    }
+
+    [DllImport("user32.dll")]
+    private static extern nint WindowFromPoint(System.Drawing.Point point);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(nint window, [Out] char[] text, int size);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(nint window, [Out] char[] text, int size);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(nint window, out int process);
 
     [Fact]
     public void Activation_and_dismissal_repeat_without_leaking_windows_or_render_loops()
