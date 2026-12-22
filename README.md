@@ -30,7 +30,7 @@ That is all. It keeps running next to the clock and, unless you turn that off, s
 
 **Requirements:** Windows 11 on an Intel or AMD (x64) computer. No .NET runtime, installer or administrator rights.
 
-**"Unknown publisher":** the file is not digitally signed, so SmartScreen may warn you. Compare its [SHA-256 checksum](docs/RELEASE.md#verify-a-download) with the release before deciding to run it. On a computer managed by an employer or school, ask IT for approval; do not work around the policy.
+**"Unknown publisher":** the file is not digitally signed, so SmartScreen may warn you. You can [verify](docs/RELEASE.md#verify-a-download) that a download was built by this repository before deciding to run it. On a computer managed by an employer or school, ask IT for approval; do not work around the policy.
 
 ## What happens when you step away
 
@@ -69,7 +69,7 @@ It does not simulate input, keep the computer awake, or change locking, power or
 
 ## Update, move, remove
 
-- **Update:** *Exit* from the tray menu, replace the EXE, start it again. Settings are kept.
+- **Update:** *Exit* from the tray menu, replace the EXE, start it again. Settings are kept. The app never checks for updates; on GitHub choose *Watch → Custom → Releases* to be told.
 - **Move:** exit, move the EXE, start it once. The sign-in entry is corrected.
 - **Remove:** turn off *Start when I sign in* and save, exit, delete the EXE. To remove settings and logs too, delete `%LOCALAPPDATA%\OLEDSentinel`.
 
@@ -82,10 +82,10 @@ Automated tests and a self-test of the packaged EXE pass on a hosted Windows Ser
 ## Build it yourself
 
 ```powershell
-pwsh scripts/build.ps1     # Windows with the .NET 10 SDK; creates dist\OLEDSentinel.exe
+pwsh scripts/build.ps1     # Windows with the .NET SDK version in global.json; creates dist\OLEDSentinel.exe
 ```
 
-The core, including all animations, also builds and tests on macOS and Linux. See [Testing](docs/TESTING.md), [Architecture](docs/ARCHITECTURE.md), [Releasing](docs/RELEASE.md) and [Contributing](CONTRIBUTING.md).
+The core, including all animations, also builds and tests on macOS and Linux. See [Testing](docs/TESTING.md), [Architecture](docs/ARCHITECTURE.md), [Releasing](docs/RELEASE.md) and [Security](SECURITY.md). Bug reports are welcome; pull requests are [not accepted](CONTRIBUTING.md).
 
 ## About
 

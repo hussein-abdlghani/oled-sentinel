@@ -2,6 +2,20 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.1] - 2026-12-22
+
+Supply-chain hardening. The app behaves exactly like 1.0.0.
+
+- First immutable release: its files and tag cannot be changed after publication.
+- The executable carries a signed attestation that ties it to this repository, commit and build workflow. [How to check it](https://github.com/hussein-abdlghani/oled-sentinel/blob/main/docs/RELEASE.md#verify-a-download)
+- The .NET SDK version is pinned exactly and NuGet packages are locked by content hash.
+
+**Update:** choose *Exit* in the tray menu, replace `OLEDSentinel.exe`, start it again. Settings are kept.
+
+**New here:** download `OLEDSentinel.exe`, put it in a folder you intend to keep, and double-click it. It is not signed with a Windows publisher certificate, so SmartScreen may warn. On a managed computer, ask your IT department for approval.
+
+**Not verified yet:** behaviour on a physical OLED, mixed-DPI multi-monitor desks, and real lock and sleep cycles.
+
 ## [1.0.0] - 2026-12-22
 
 First release.

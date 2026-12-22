@@ -32,7 +32,7 @@ macOS and Linux can compile the WPF app but not run it. Windows behaviour counts
 - Warnings are errors. Prefer framework APIs to packages. Do not add layers or options without a present need.
 - Every behaviour change needs a test that would fail without it. Do not skip or loosen tests to get a green run.
 - Do not claim hardware, visual or performance results that were not measured. Unverified items stay listed in `docs/TESTING.md`.
-- No secrets, personal data or paid services. Actions are pinned to full commit SHAs, official actions only.
+- No secrets, personal data or paid services. Only `actions/*`, pinned to full commit SHAs. The SDK is pinned exactly; after changing it or a package, run `dotnet restore OLEDSentinel.slnx --force-evaluate` and commit the lock files.
 
 ## Versions and releases
 
