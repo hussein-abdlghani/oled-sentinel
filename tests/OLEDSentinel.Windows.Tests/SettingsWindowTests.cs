@@ -6,7 +6,6 @@ using System.Windows.Media.Imaging;
 using OledSentinel.App;
 using OledSentinel.App.Startup;
 using OledSentinel.App.Views;
-using OledSentinel.Core.Animation;
 using OledSentinel.Core.Configuration;
 using OledSentinel.Core.Diagnostics;
 using OledSentinel.Core.Displays;
@@ -91,28 +90,6 @@ public class SettingsWindowTests
             Assert.False(w.IsPreviewRunning);
             c.Dispose();
         });
-    }
-
-    [Fact]
-    public void Every_animation_is_listed_and_the_cats_link_selects_only_cats()
-    {
-        Settings? saved = null;
-        (SettingsWindow w, ProtectionController c) = WpfHost.Run(() => Open(new Settings { AllDisplays = true }, s =>
-        {
-            saved = s;
-            return null;
-        }));
-        WpfHost.Run(() =>
-        {
-            Assert.Equal(EffectCatalog.All, w.Effects.Items.Cast<EffectItem>().Select(i => i.Effect));
-            Click(w.CatsLink);
-            w.Effects.ScrollIntoView(w.Effects.Items[^1]);
-            w.UpdateLayout();
-            WpfHost.Capture("window-cats", Picture(w.Root));
-            Click(w.SaveButton);
-            c.Dispose();
-        });
-        Assert.Equal(EffectCatalog.All.Where(e => e.IsCat).Select(e => e.Id), saved!.EnabledAnimations());
     }
 
     [Fact]

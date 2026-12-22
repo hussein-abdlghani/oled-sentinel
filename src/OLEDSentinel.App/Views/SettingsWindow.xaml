@@ -139,7 +139,6 @@
             <DockPanel DockPanel.Dock="Top" Margin="10,0,4,6">
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="All" Style="{StaticResource Link}" Click="OnEnableAll" AutomationProperties.Name="Enable all animations" />
-                <Button x:Name="CatsLink" Content="Cats" Style="{StaticResource Link}" Click="OnEnableCats" AutomationProperties.Name="Enable only the cat animations" />
                 <Button Content="None" Style="{StaticResource Link}" Click="OnDisableAll" AutomationProperties.Name="Disable all animations" />
               </StackPanel>
               <TextBlock x:Name="EffectCount" VerticalAlignment="Center" FontWeight="SemiBold" />

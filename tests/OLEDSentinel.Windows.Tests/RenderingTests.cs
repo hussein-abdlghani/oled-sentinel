@@ -26,28 +26,20 @@ public class RenderingTests
         });
     }
 
-    /// <summary>Produces docs/images/effects.png and cats.png: real output, cropped, and drawn twice so it reads on a web page.</summary>
+    /// <summary>Produces docs/images/effects.png: real output, cropped, and drawn twice so it reads on a web page.</summary>
     [Fact]
-    public void Galleries_for_the_readme_render()
-    {
-        Gallery("gallery",
-            ("bioluminescence", 640, 300, 0.5), ("prism", 775, 334, 0.8), ("helix", 789, 427, 0.9), ("strange-attractor", 751, 415, 1.3));
-        Gallery("gallery-cats",
-            ("cat-whiskers-in-the-dark", 530, 250, 1.5), ("cat-moonlit-companions", 710, 270, 1.2), ("cat-kitty-and-yarn", 280, 270, 1.3),
-            ("cat-feline-constellation", 444, 176, 1.05), ("cat-dreaming-kitten", 910, 400, 1.5), ("cat-pawprint-nebula", 840, 390, 1));
-    }
-
-    private static void Gallery(string name, params (string Id, double X, double Y, double Zoom)[] cells)
+    public void Gallery_for_the_readme_renders()
     {
         const int Width = 640, Height = 360, Gap = 6;
-        int height = (Height + Gap) * (cells.Length / 2) - Gap;
+        (string Id, double X, double Y, double Zoom)[] cells =
+            [("bioluminescence", 640, 300, 0.5), ("prism", 775, 334, 0.8), ("helix", 789, 427, 0.9), ("strange-attractor", 751, 415, 1.3)];
         WpfHost.Run(() =>
         {
             DrawingVisual visual = new();
             using (DrawingContext dc = visual.RenderOpen())
             {
                 SceneRenderer renderer = new();
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x2E)), null, new Rect(0, 0, Width * 2 + Gap, height));
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x2E)), null, new Rect(0, 0, Width * 2 + Gap, Height * 2 + Gap));
                 for (int i = 0; i < cells.Length; i++)
                 {
                     (string id, double x, double y, double zoom) = cells[i];
@@ -71,9 +63,9 @@ public class RenderingTests
                 }
             }
 
-            RenderTargetBitmap bitmap = new((Width * 2 + Gap) * 3 / 2, height * 3 / 2, 144, 144, PixelFormats.Pbgra32);
+            RenderTargetBitmap bitmap = new((Width * 2 + Gap) * 3 / 2, (Height * 2 + Gap) * 3 / 2, 144, 144, PixelFormats.Pbgra32);
             bitmap.Render(visual);
-            WpfHost.Capture(name, bitmap);
+            WpfHost.Capture("gallery", bitmap);
             Assert.True(SelfTest.CountLitPixels(bitmap) > 1_000);
         });
     }

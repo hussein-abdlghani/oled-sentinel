@@ -1,5 +1,4 @@
 using System.Text.Json;
-using OledSentinel.Core.Animation;
 
 namespace OledSentinel.Core.Configuration;
 
@@ -57,7 +56,7 @@ public sealed class SettingsStore(string directory)
                     "Settings were written by a newer version. A backup was kept; please review your choices.");
             }
 
-            Settings normalized = SettingsValidator.AdoptNewAnimations(SettingsValidator.Normalize(loaded, out bool changed));
+            Settings normalized = SettingsValidator.ReplaceRemovedAnimations(SettingsValidator.Normalize(loaded, out bool changed));
             return changed
                 ? new(normalized, LoadStatus.Repaired, "Some saved settings were invalid and have been corrected.")
                 : new(normalized, LoadStatus.Loaded);
@@ -77,11 +76,7 @@ public sealed class SettingsStore(string directory)
     {
         Directory.CreateDirectory(directory);
         string temporary = FilePath + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(settings with
-        {
-            SchemaVersion = Settings.CurrentSchema,
-            KnownAnimations = EffectCatalog.All.Count,
-        }, Json));
+        File.WriteAllText(temporary, JsonSerializer.Serialize(settings with { SchemaVersion = Settings.CurrentSchema }, Json));
         File.Move(temporary, FilePath, overwrite: true);
     }
 

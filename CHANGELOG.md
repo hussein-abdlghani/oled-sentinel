@@ -2,6 +2,20 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2026-12-22
+
+The ten cats are gone again. They looked good in still pictures but not in motion.
+
+- Back to the twenty original animations. The *Cats* link is removed as well.
+- Your other choices are kept. If only cats were selected, all twenty animations are switched on.
+- The fix from 1.1.0 for an overlay that sometimes did not turn black is still included.
+
+**Update:** choose *Exit* in the tray menu, replace `OLEDSentinel.exe`, start it again.
+
+**New here:** download `OLEDSentinel.exe`, put it in a folder you intend to keep, and double-click it. It is not signed with a Windows publisher certificate, so SmartScreen may warn. On a managed computer, ask your IT department for approval.
+
+**Not verified yet:** behaviour on a physical OLED, mixed-DPI multi-monitor desks, and real lock and sleep cycles.
+
 ## [1.1.0] - 2026-12-22
 
 Ten cats. There are now thirty animations.

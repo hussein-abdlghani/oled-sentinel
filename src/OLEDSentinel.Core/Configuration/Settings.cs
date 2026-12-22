@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using OledSentinel.Core.Animation;
 using OledSentinel.Core.Protection;
 
@@ -49,7 +50,8 @@ public sealed record Settings
     /// <summary>Stored as exclusions so effects added in later versions are enabled by default.</summary>
     public IReadOnlyList<string> DisabledAnimations { get; init; } = [];
 
-    /// <summary>Catalogue size when the file was saved. Exists only in the file; always null in memory.</summary>
+    /// <summary>Written by 1.1.0 only: how many effects existed then. Cleared when a file is loaded.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? KnownAnimations { get; init; }
 
     /// <summary>Enabled effects in catalogue order. Empty means the overlay stays plain black.</summary>

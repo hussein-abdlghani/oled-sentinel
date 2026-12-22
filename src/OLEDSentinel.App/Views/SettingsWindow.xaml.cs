@@ -184,17 +184,15 @@ internal partial class SettingsWindow : Window
 
     private void OnCancel(object sender, RoutedEventArgs e) => Close();
 
-    private void OnEnableAll(object sender, RoutedEventArgs e) => SetAll(_ => true);
+    private void OnEnableAll(object sender, RoutedEventArgs e) => SetAll(true);
 
-    private void OnEnableCats(object sender, RoutedEventArgs e) => SetAll(effect => effect.IsCat);
+    private void OnDisableAll(object sender, RoutedEventArgs e) => SetAll(false);
 
-    private void OnDisableAll(object sender, RoutedEventArgs e) => SetAll(_ => false);
-
-    private void SetAll(Func<EffectDescriptor, bool> enabled)
+    private void SetAll(bool enabled)
     {
         foreach (EffectItem item in _model.Effects)
         {
-            item.Enabled = enabled(item.Effect);
+            item.Enabled = enabled;
         }
     }
 

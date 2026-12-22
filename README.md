@@ -16,7 +16,7 @@ Move the mouse and your desktop is back.
 <a href="https://github.com/hussein-abdlghani/oled-sentinel/actions/workflows/ci.yml"><img src="https://github.com/hussein-abdlghani/oled-sentinel/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
 </p>
 
-![Four of the thirty animations: Bioluminescence, Prism, Helix and Strange Attractor](docs/images/effects.png)
+![Four of the twenty animations: Bioluminescence, Prism, Helix and Strange Attractor](docs/images/effects.png)
 
 <sub>Drawn by the app's own WPF renderer in CI and cropped and brightened for this page. Not a photo of a display.</sub>
 
@@ -36,7 +36,7 @@ That is all. It keeps running next to the clock and, unless you turn that off, s
 
 | No input for | Screen |
 |---|---|
-| 3 minutes | Black with a sparse animation. A new one every 2 minutes, each of the thirty once before any repeats. |
+| 3 minutes | Black with a sparse animation. A new one every 2 minutes, each of the twenty once before any repeats. |
 | 10 minutes | The animation gradually dims. |
 | 20 minutes | Plain black. The animation stops completely. |
 
@@ -52,15 +52,9 @@ You can change the times, displays, brightness, frame rate (15, 30 or 60; defaul
 
 ## The animations
 
-![Six of the ten cats: Whiskers in the Dark, Moonlit Companions, Kitty & Yarn, Feline Constellation, Dreaming Kitten and Pawprint Nebula](docs/images/cats.png)
-
-<sub>Also drawn by the app's own renderer in CI, cropped and brightened.</sub>
-
 Bioluminescence · Fireflies · Synapse · Helix · Prism · Lissajous · Fibonacci · Tesseract · Comet · Starfield · Orbital · Supernova · Aurora · Vortex · Chaos · Ripples · Digital Rain · Retro · Life · Strange Attractor
 
-**Cats:** Caramel Wanderer · Dreaming Kitten · Biscuit Maker · Starlight Pounce · Feline Ballet · Whiskers in the Dark · Pawprint Nebula · Kitty & Yarn · Moonlit Companions · Feline Constellation
-
-All are original and computed live: the tesseract is a real 4D projection, the pendulums obey physics, Life follows Conway's rules, and the cats walk with a real four-beat gait. For cats only, choose *Cats* above the animation list. Every effect is tested to leave at least 97% of the screen black and never to keep a pixel lit for long. [How they work](docs/ANIMATIONS.md)
+All are original and computed live: the tesseract is a real 4D projection, the pendulums obey physics, and Life follows Conway's rules. Every effect is tested to leave at least 97% of the screen black and never to keep a pixel lit for long. [How they work](docs/ANIMATIONS.md)
 
 ## Good to know
 
@@ -75,7 +69,7 @@ It does not simulate input, keep the computer awake, or change locking, power or
 
 ## Update, move, remove
 
-- **Update:** *Exit* from the tray menu, replace the EXE, start it again. Settings are kept, and new animations are switched on unless you had turned off more than half of the earlier ones. The app never checks for updates; on GitHub choose *Watch → Custom → Releases* to be told.
+- **Update:** *Exit* from the tray menu, replace the EXE, start it again. Settings are kept. The app never checks for updates; on GitHub choose *Watch → Custom → Releases* to be told.
 - **Move:** exit, move the EXE, start it once. The sign-in entry is corrected.
 - **Remove:** turn off *Start when I sign in* and save, exit, delete the EXE. To remove settings and logs too, delete `%LOCALAPPDATA%\OLEDSentinel`.
 

@@ -31,7 +31,7 @@ public sealed class SettingsTests : IDisposable
         Settings s = new();
         Assert.Equal((3, 10, 20), (s.ActivateMinutes, s.DimMinutes, s.BlackoutMinutes));
         Assert.Equal((30, 120, true, true), (s.Fps, s.ShuffleSeconds, s.Shuffle, s.LaunchAtSignIn));
-        Assert.Equal(30, s.EnabledAnimations().Count);
+        Assert.Equal(20, s.EnabledAnimations().Count);
         Assert.False(s.ToPolicy().Enabled); // Nothing runs before setup consent.
         Assert.True((s with { SetupCompleted = true }).ToPolicy().Enabled);
     }
@@ -157,39 +157,29 @@ public sealed class SettingsTests : IDisposable
         Assert.Empty(SettingsValidator.Validate(Valid with { Displays = [], AllDisplays = true }));
     }
 
-    private Settings LoadFrom10(params IEnumerable<string> disabled) => LoadText(
-        $$"""{ "schemaVersion": 1, "setupCompleted": true, "allDisplays": true, "disabledAnimations": [{{string.Join(',', disabled.Select(d => $"\"{d}\""))}}] }""").Settings;
+    private Settings LoadFrom110(int known, params IEnumerable<string> disabled) => LoadText(
+        $$"""{ "setupCompleted": true, "allDisplays": true, "knownAnimations": {{known}}, "disabledAnimations": [{{string.Join(',', disabled.Select(d => $"\"{d}\""))}}] }""").Settings;
 
     [Fact]
-    public void Updating_from_1_0_adds_the_cats_and_keeps_earlier_choices()
+    public void Choices_made_in_1_1_0_survive_the_removal_of_its_ten_cats()
     {
-        Assert.Equal(30, LoadFrom10().EnabledAnimations().Count);
+        string[] all = [.. EffectCatalog.All.Select(e => e.Id)];
+        string[] cats = [.. Enumerable.Range(0, 10).Select(i => $"cat-{i}")];
 
-        Settings s = LoadFrom10("prism", "life");
-        Assert.Equal(["prism", "life"], s.DisabledAnimations);
-        Assert.Equal(28, s.EnabledAnimations().Count);
-        Assert.True(s.SetupCompleted);
+        Assert.Equal(20, LoadFrom110(30).EnabledAnimations().Count);
+        Assert.Equal(all[..3], LoadFrom110(30, [.. all[3..], .. cats]).EnabledAnimations());
+        Assert.Equal(20, LoadFrom110(30, all).EnabledAnimations().Count); // Only cats were on.
+        Assert.Equal(20, LoadFrom110(30, [.. all, .. cats[1..]]).EnabledAnimations().Count); // Only one cat was on.
+        Assert.False(LoadFrom110(30, [.. all, .. cats]).ToPolicy().HasAnimations); // Plain black was chosen.
     }
 
     [Fact]
-    public void Updating_from_1_0_adds_nothing_to_a_hand_picked_list_or_to_plain_black()
+    public void Plain_black_stays_chosen_after_saving()
     {
-        string[] old = [.. EffectCatalog.All.Take(EffectCatalog.FirstReleaseCount).Select(e => e.Id)];
-        Assert.Equal(["bioluminescence", "fireflies", "synapse"], LoadFrom10(old.Skip(3)).EnabledAnimations());
-        Assert.False(LoadFrom10(old).ToPolicy().HasAnimations);
-    }
-
-    [Fact]
-    public void A_choice_made_after_the_update_is_final()
-    {
-        // Only cats: most older effects are off, yet the cats must not be switched off on the next start.
-        Settings s = Valid with { DisabledAnimations = [.. EffectCatalog.All.Where(e => !e.IsCat).Select(e => e.Id)] };
         SettingsStore store = new(_folder);
-        store.Save(s);
-        LoadResult r = store.Load();
-        Assert.Equal(LoadStatus.Loaded, r.Status);
-        Assert.Equal(10, r.Settings.EnabledAnimations().Count);
-        Assert.All(r.Settings.EnabledAnimations(), id => Assert.StartsWith("cat-", id));
+        store.Save(Valid with { DisabledAnimations = [.. EffectCatalog.All.Select(e => e.Id)] });
+        Assert.DoesNotContain("knownAnimations", File.ReadAllText(store.FilePath));
+        Assert.False(store.Load().Settings.ToPolicy().HasAnimations);
     }
 
     [Fact]
