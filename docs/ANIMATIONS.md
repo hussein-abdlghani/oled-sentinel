@@ -42,6 +42,23 @@ These are design limits, not a burn-in guarantee. The Brightness setting (80% by
 | Life | Conway's rules (B3/S23) in drifting colonies. Long-lived cells dim; repeating colonies fade and are reseeded. |
 | Strange Attractor | Three nearby points on the Lorenz system (σ=10, ρ=28, β=8/3), drawn as 3D trails from a turning viewpoint. |
 
+### Cats
+
+The ten cats share one body, in `Animation/Feline`. A posture is a set of joint positions in 3D; the legs are solved so that the paws reach their targets. The limbs are merged into one shape and only its outline is drawn, so a cat can turn, sit or curl up without lines crossing inside it. Eyes blink, ears twitch, and the tail follows with a delay.
+
+| Effect | How it works |
+|---|---|
+| Caramel Wanderer | A four-beat walk driven by distance: planted paws stay where they are while the body moves on. It stops, looks at a faint light, turns and strolls on. |
+| Dreaming Kitten | Breathing widens the flanks. Slow transitions between curled and dozing postures, twitches, and motes that rise and fade. |
+| Biscuit Maker | Paws press alternately, never both in the air. Each press starts a short-lived ripple. |
+| Starlight Pounce | A fixed sequence (look, stalk, crouch, wiggle, leap, land) with a new target and distance each time. The leap is a bounded arc. |
+| Feline Ballet | A wire cat eases between bow, arch, reach, sit and curl under a changing viewpoint, with a moving spectrum. |
+| Whiskers in the Dark | Only a face. It fades in, follows a spark with its eyes, gives a slow blink and vanishes completely. |
+| Pawprint Nebula | Each paw leaves a print where it lands. The print breaks into motes that link up like constellations and fade. |
+| Kitty & Yarn | The ball moves only when a paw touches it, rolls with friction, and trails a loose strand. |
+| Moonlit Companions | Two cats meet nose to nose, circle, sit side by side under a small crescent and part. |
+| Feline Constellation | Stars on springs gather on the outline of a cat, move with it and scatter. |
+
 ## Measured cost
 
-Measured with `frames` on an Apple M-series Mac at 960×540 (simulation and scene building only, not WPF drawing): between 0.005 ms (Retro) and 0.25 ms (Bioluminescence) per frame, with at most about 1600 primitives. Drawing cost on Windows depends on the GPU; read it from the log as described in [ARCHITECTURE.md](ARCHITECTURE.md#rendering).
+Measured with `frames` on an Apple M-series Mac at 960×540 (simulation and scene building only, not WPF drawing): up to 0.3 ms per frame for the first twenty and between 0.4 and 1.3 ms for the cats, whose outline is computed anew for every frame. At most about 1600 primitives. For comparison, a frame lasts 33 ms at the default 30 FPS. Drawing cost on Windows depends on the GPU; read it from the log as described in [ARCHITECTURE.md](ARCHITECTURE.md#rendering).

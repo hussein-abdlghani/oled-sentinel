@@ -40,7 +40,8 @@ No developer tools needed. Tick each item on the target computer.
 - [ ] The cursor disappears over the overlay and returns afterwards.
 
 **Animations**
-- [ ] Preview all twenty. They are smooth and clearly different, and nothing bright stands still.
+- [ ] Preview all thirty. They are smooth and clearly different, and nothing bright stands still.
+- [ ] The ten cats look like cats and move like them: walking, kneading, pouncing, blinking.
 - [ ] Bioluminescence and Prism look especially good.
 
 **Cycle** (set 1, 2 and 3 minutes)

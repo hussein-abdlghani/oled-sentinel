@@ -2,6 +2,29 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-12-22
+
+Ten cats. There are now thirty animations.
+
+- **Caramel Wanderer** strolls, stops and looks around.
+- **Dreaming Kitten** sleeps, breathes and twitches.
+- **Biscuit Maker** kneads ripples into the dark.
+- **Starlight Pounce** stalks, wiggles and leaps at a star.
+- **Feline Ballet** stretches in spectral wire.
+- **Whiskers in the Dark** appears, blinks slowly and is gone.
+- **Pawprint Nebula** leaves prints that turn into stars.
+- **Kitty & Yarn** plays with a rolling ball.
+- **Moonlit Companions** meet, circle and rest side by side.
+- **Feline Constellation** gathers from stars and scatters again.
+
+All are drawn live and follow the same limits as the others: mostly black, always moving, no flashes. A new *Cats* link above the animation list selects only them.
+
+**Update:** choose *Exit* in the tray menu, replace `OLEDSentinel.exe`, start it again. Settings are kept. The cats are switched on, unless you had turned off more than half of the animations; then your selection stays as it is and you can add them in the settings.
+
+**New here:** download `OLEDSentinel.exe`, put it in a folder you intend to keep, and double-click it. It is not signed with a Windows publisher certificate, so SmartScreen may warn. On a managed computer, ask your IT department for approval.
+
+**Not verified yet:** how the cats look on a physical OLED, behaviour on mixed-DPI multi-monitor desks, and real lock and sleep cycles.
+
 ## [1.0.1] - 2026-12-22
 
 Supply-chain hardening. The app behaves exactly like 1.0.0.

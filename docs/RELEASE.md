@@ -27,7 +27,7 @@ The checksum detects a damaged file. It does not prove origin, because whoever c
 ```sh
 gh attestation verify OLEDSentinel.exe --repo hussein-abdlghani/oled-sentinel \
   --signer-workflow hussein-abdlghani/oled-sentinel/.github/workflows/release.yml
-gh release verify-asset v1.0.1 OLEDSentinel.exe --repo hussein-abdlghani/oled-sentinel
+gh release verify-asset vX.Y.Z OLEDSentinel.exe --repo hussein-abdlghani/oled-sentinel
 ```
 
 The first command proves that this repository's release workflow built the file; the second, that it is the file published in that release. Neither says the code is free of mistakes, and neither is a Windows publisher signature, so SmartScreen may still warn.
