@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  build:
+    name: Build and validate the tagged source
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build, test, publish and smoke-test
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+)$') { throw "Unexpected tag: $env:GITHUB_REF_NAME" }
+          ./scripts/build.ps1 -ExpectedVersion $Matches[1]
+
+      - name: Hand the two release files to the publishing job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            dist/OLEDSentinel.exe
+            dist/OLEDSentinel.exe.sha256
+          retention-days: 3
+          if-no-files-found: error
+
+  publish:
+    name: Publish the GitHub release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out release notes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch validated files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+
+      - name: Create the release
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check OLEDSentinel.exe.sha256)
+          test "$(ls dist | wc -l)" -eq 2
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "::error::$GITHUB_REF_NAME is already released. Published assets are never replaced; use a new version."
+            exit 1
+          fi
+          # Release notes are the matching section of CHANGELOG.md.
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="## [$version]" 'index($0, v) == 1 {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+          printf '\n**SHA-256** `%s`\n' "$(cut -d' ' -f1 dist/OLEDSentinel.exe.sha256)" >> notes.md
+          # Upload to a draft first so an interrupted upload is never publicly visible.
+          gh release create "$GITHUB_REF_NAME" dist/OLEDSentinel.exe dist/OLEDSentinel.exe.sha256 \
+            --verify-tag --draft --title "OLED Sentinel $version" --notes-file notes.md
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+
+      - name: Verify the public download
+        run: |
+          set -euo pipefail
+          mkdir check && cd check
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          # No credentials: this is exactly what a visitor gets.
+          for f in OLEDSentinel.exe OLEDSentinel.exe.sha256; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 3 -O "$base/$f"
+          done
+          sha256sum --check OLEDSentinel.exe.sha256
+          cmp OLEDSentinel.exe ../dist/OLEDSentinel.exe
