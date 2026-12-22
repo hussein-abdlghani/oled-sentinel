@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 using OledSentinel.App.Interop;
 using OledSentinel.App.Rendering;
@@ -19,6 +20,8 @@ internal partial class SettingsWindow : Window
     private readonly Scene _scene = new();
     private Effect? _effect;
     private FrameClock? _clock;
+    private bool _overlayWasVisible;
+    private long _overlayEndedAt = long.MinValue / 2;
 
     public SettingsWindow(
         Settings settings, IReadOnlyList<DisplayInfo> displays, StartupShortcut startup,
@@ -69,6 +72,18 @@ internal partial class SettingsWindow : Window
         DarkTitleBar.Apply(this);
     }
 
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        // The overlay never takes focus, so the key that ends a preview arrives here. It must not also
+        // press Cancel or Save. The poll may already have hidden the overlay, hence the short tail.
+        if (_controller.OverlayVisible || Environment.TickCount64 - _overlayEndedAt < 500)
+        {
+            e.Handled = true;
+        }
+
+        base.OnPreviewKeyDown(e);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         // Keep the preview at 16:9 of the right-hand column without a converter.
@@ -79,6 +94,12 @@ internal partial class SettingsWindow : Window
 
     private void UpdateStatus()
     {
+        if (_overlayWasVisible && !_controller.OverlayVisible)
+        {
+            _overlayEndedAt = Environment.TickCount64;
+        }
+
+        _overlayWasVisible = _controller.OverlayVisible;
         Subtitle.Text = _firstRun
             ? "Choose the screen to protect. Everything else can stay as it is."
             : $"{_controller.Status}  ·  version {Program.Version}";
@@ -143,8 +164,7 @@ internal partial class SettingsWindow : Window
             return;
         }
 
-        Message.Text = _controller.ActivateNow(draft, (Effects.SelectedItem as EffectItem)?.Effect.Id)
-            ?? "Move the mouse or press a key to leave the preview.";
+        Message.Text = _controller.ActivateNow(draft, (Effects.SelectedItem as EffectItem)?.Effect.Id) ?? "";
     }
 
     private void OnSave(object sender, RoutedEventArgs e)

@@ -128,7 +128,7 @@
           <r:AnimationSurface x:Name="Preview" Margin="1" AutomationProperties.Name="Live animation preview" />
         </Border>
         <DockPanel DockPanel.Dock="Top" Margin="2,12,0,12">
-          <Button DockPanel.Dock="Right" x:Name="FullScreenButton" Content="Preview _full screen" Click="OnFullScreen" VerticalAlignment="Center" />
+          <Button DockPanel.Dock="Right" x:Name="FullScreenButton" Content="Preview _full screen" Click="OnFullScreen" ToolTip="Move the mouse or press any key to leave" VerticalAlignment="Center" />
           <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
             <TextBlock x:Name="EffectName" FontSize="15" FontWeight="SemiBold" />
             <TextBlock x:Name="EffectDescription" Style="{StaticResource Hint}" />

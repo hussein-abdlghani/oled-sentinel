@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using OledSentinel.App;
@@ -87,6 +88,35 @@ public class SettingsWindowTests
             Assert.Equal("Disk is full.", w.Message.Text);
             w.Close();
             Assert.False(w.IsPreviewRunning);
+            c.Dispose();
+        });
+    }
+
+    [Fact]
+    public void Key_that_ends_a_full_screen_preview_does_not_cancel_the_window()
+    {
+        (SettingsWindow w, ProtectionController c) = WpfHost.Run(() => Open(new Settings(), _ => null));
+        bool Swallowed() => WpfHost.Run(() =>
+        {
+            KeyEventArgs e = new(Keyboard.PrimaryDevice, PresentationSource.FromVisual(w)!, 0, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+            w.RaiseEvent(e);
+            return e.Handled;
+        });
+
+        Assert.False(Swallowed());
+        WpfHost.Run(() => c.ActivateNow(new Settings { AllDisplays = true }, "comet"));
+        Assert.True(WpfHost.Run(() => c.OverlayVisible));
+        Assert.False(WpfHost.Run(() => w.IsPreviewRunning)); // Only one animation at a time.
+        Assert.True(Swallowed());
+        WpfHost.Run(() => c.Pause(null)); // Ends the preview.
+        Assert.False(WpfHost.Run(() => c.OverlayVisible));
+        Assert.True(Swallowed());
+        Thread.Sleep(600);
+        Assert.False(Swallowed());
+        WpfHost.Run(() =>
+        {
+            Assert.True(w.IsVisible);
+            w.Close();
             c.Dispose();
         });
     }
